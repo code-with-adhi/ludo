@@ -313,6 +313,29 @@ describe('Realtime Database security rules', () => {
     ));
   });
 
+  it('allows an all-channel emote targeted at another occupied seat', async () => {
+    await seedRoom();
+    const gift = { ...chatMessage('A', '🍅'), type: 'emote', targetSeat: 's1' };
+
+    await assertSucceeds(set(
+      ref(dbFor('A'), `chats/${roomId}/all/gift-1`),
+      gift,
+    ));
+  });
+
+  it('rejects self, unoccupied, non-emote, and team-channel gift targets', async () => {
+    await seedRoom();
+    const selfGift = { ...chatMessage('A', '🍅'), type: 'emote', targetSeat: 's0' };
+    const openSeatGift = { ...chatMessage('A', '🍅'), type: 'emote', targetSeat: 's7' };
+    const textGift = { ...chatMessage('A', 'hello'), targetSeat: 's1' };
+    const teamGift = { ...chatMessage('A', '🍅'), type: 'emote', targetSeat: 's1' };
+
+    await assertFails(set(ref(dbFor('A'), `chats/${roomId}/all/self-gift`), selfGift));
+    await assertFails(set(ref(dbFor('A'), `chats/${roomId}/all/open-seat-gift`), openSeatGift));
+    await assertFails(set(ref(dbFor('A'), `chats/${roomId}/all/text-gift`), textGift));
+    await assertFails(set(ref(dbFor('A'), `chats/${roomId}/team/0/team-gift`), teamGift));
+  });
+
   it('rejects a chat message posted as another uid', async () => {
     await seedRoom();
 

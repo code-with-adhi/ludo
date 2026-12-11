@@ -19,8 +19,9 @@ export default function JoinRoomForm() {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-      <h2 className="text-lg font-semibold">Join a room</h2>
+    <form onSubmit={submit} className="rounded-[1.75rem] border border-white/10 bg-gradient-to-br from-slate-900/95 to-slate-950/95 p-5 shadow-[0_20px_50px_#0005] sm:p-6">
+      <p className="text-[0.65rem] font-black uppercase tracking-[0.2em] text-amber-200/70">Got an invite?</p>
+      <h2 className="mt-1 text-xl font-extrabold text-white">Join a room</h2>
       <label className="mt-4 block text-sm text-slate-300">
         Room code
         <input
@@ -31,14 +32,14 @@ export default function JoinRoomForm() {
             setRoomId(event.target.value.toUpperCase());
             setError('');
           }}
-          className="mt-2 min-h-12 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 font-mono uppercase tracking-widest text-white"
+          className="mt-2 min-h-12 w-full rounded-xl border border-white/10 bg-slate-950/80 px-3 font-mono font-bold uppercase tracking-[0.25em] text-white outline-none transition placeholder:font-normal placeholder:tracking-widest placeholder:text-slate-600 focus:border-amber-300/70 focus:ring-2 focus:ring-amber-300/15"
           placeholder="ABC234"
         />
       </label>
       {error && <p role="alert" className="mt-3 text-sm text-rose-300">{error}</p>}
       <button
         type="submit"
-        className="mt-5 min-h-12 w-full rounded-xl border border-slate-600 px-4 font-semibold text-slate-100 hover:border-emerald-400"
+        className="mt-5 min-h-12 w-full rounded-xl border border-white/10 bg-white/[.04] px-4 font-bold text-slate-100 transition hover:border-amber-200/50 hover:bg-amber-200/[.06]"
       >
         Join room
       </button>

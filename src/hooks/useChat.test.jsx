@@ -39,19 +39,47 @@ describe('useChat', () => {
     expect(mocks.subscribe).toHaveBeenCalledWith('ABC234', 'team', 1, expect.any(Function), expect.any(Function));
 
     act(() => {
-      mocks.listeners.all([{ id: 'old', seat: 's1', text: 'hello' }], { type: 'initial' });
+      mocks.listeners.all([
+        { id: 'old', seat: 's1', type: 'text', text: 'hello' },
+        { id: 'old-emote', seat: 's1', type: 'emote', text: '🍅' },
+      ], { type: 'initial' });
       mocks.listeners.team([], { type: 'initial' });
     });
     expect(result.current.messages.all).toHaveLength(1);
+    expect(result.current.messages.all[0].text).toBe('hello');
     expect(result.current.unread).toEqual({ all: 0, team: 0 });
+    expect(result.current.reactionEvents).toEqual([]);
 
     act(() => {
       mocks.listeners.team(
-        [{ id: 'team-message', seat: 's1', text: 'nice' }],
-        { type: 'added', message: { id: 'team-message', seat: 's1', text: 'nice' } },
+        [{ id: 'team-message', seat: 's1', type: 'emote', text: '🍅' }],
+        { type: 'added', message: { id: 'team-message', seat: 's1', type: 'emote', text: '🍅' } },
       );
     });
-    expect(result.current.unread.team).toBe(1);
+    expect(result.current.unread.team).toBe(0);
+    expect(result.current.messages.team).toEqual([]);
+    expect(result.current.reactionEvents).toEqual([
+      expect.objectContaining({ id: 'team:team-message', text: '🍅', channel: 'team' }),
+    ]);
+
+    act(() => {
+      mocks.listeners.all(
+        [
+          { id: 'old', seat: 's1', type: 'text', text: 'hello' },
+          { id: 'text-message', seat: 's2', type: 'text', text: 'Your turn!' },
+          { id: 'team-message', seat: 's1', type: 'emote', text: '🍅' },
+        ],
+        {
+          type: 'added',
+          message: { id: 'text-message', seat: 's2', type: 'text', name: 'Nia', text: 'Your turn!' },
+        },
+      );
+    });
+    expect(result.current.messages.all.map((message) => message.type)).toEqual(['text', 'text']);
+    expect(result.current.messageEvents).toEqual([
+      expect.objectContaining({ id: 'all:text-message', seat: 's2', text: 'Your turn!' }),
+    ]);
+    expect(result.current.unread.all).toBe(1);
     act(() => {
       result.current.setActiveChannel('team');
       result.current.markRead('team');
@@ -73,6 +101,16 @@ describe('useChat', () => {
     expect(mocks.sendMessage).toHaveBeenCalledOnce();
     act(() => vi.advanceTimersByTime(1000));
     expect(result.current.cooldown).toBe(false);
+    await act(async () => {
+      await result.current.send('emote', '🍅', { channel: 'all', targetSeat: 's1' });
+    });
+    expect(mocks.sendMessage).toHaveBeenLastCalledWith(
+      'ABC234',
+      'all',
+      1,
+      { type: 'emote', text: '🍅', targetSeat: 's1' },
+      0,
+    );
 
     unmount();
     expect(mocks.unsubscribers).toHaveLength(2);

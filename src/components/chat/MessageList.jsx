@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PALETTE } from '../../game/constants.js';
 import { seatIndex, seatKey } from '../../game/track.js';
 
-export default function MessageList({ messages, mySeat, channel, teamColor }) {
+export default function MessageList({ messages, mySeat, channel, teamColor, players = {} }) {
   const listRef = useRef(null);
   const previousCount = useRef(messages.length);
   const nearBottom = useRef(true);
@@ -60,17 +60,23 @@ export default function MessageList({ messages, mySeat, channel, teamColor }) {
           const index = seatIndex(message.seat);
           const own = message.seat === mySeatKey;
           const seatColor = index === null ? '#94a3b8' : PALETTE[index];
+          const targetName = message.targetSeat
+            ? players[message.targetSeat]?.name || `Seat ${Number(message.targetSeat.slice(1)) + 1}`
+            : null;
           return (
             <li
               key={message.id}
-              className={`max-w-[88%] break-words rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm [overflow-wrap:anywhere] ${own ? 'ml-auto text-right' : 'mr-auto'} ${message.type === 'emote' ? 'font-semibold' : ''}`}
+              className={`max-w-[88%] break-words rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm [overflow-wrap:anywhere] ${own ? 'ml-auto text-right' : 'mr-auto'}`}
               style={channel === 'team' ? { borderLeftColor: teamColor, borderLeftWidth: 3 } : undefined}
             >
               <div className={`mb-1 flex items-center gap-2 text-xs ${own ? 'justify-end' : ''}`}>
                 <span className="size-2 shrink-0 rounded-full" style={{ backgroundColor: seatColor }} aria-hidden="true" />
                 <span style={{ color: seatColor }}>{message.name}</span>
               </div>
-              <p>{message.text}</p>
+              <p>
+                {targetName ? `Gift to ${targetName}: ` : null}
+                {message.text}
+              </p>
             </li>
           );
         })}

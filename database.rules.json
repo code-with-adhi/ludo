@@ -43,7 +43,7 @@
           ".read": "root.child('rooms/' + $roomId + '/seats/' + auth.uid).exists()",
           "$msgId": {
             ".write": "!data.exists() && root.child('rooms/' + $roomId + '/seats/' + auth.uid).exists()",
-            ".validate": "newData.hasChildren(['uid', 'type', 'text', 'ts']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 300 && newData.child('ts').val() === now"
+            ".validate": "newData.hasChildren(['uid', 'type', 'text', 'ts']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 300 && newData.child('ts').val() === now && (!newData.child('targetSeat').exists() || (newData.child('type').val() === 'emote' && newData.child('targetSeat').isString() && newData.child('targetSeat').val().matches(/^s[0-7]$/) && newData.child('targetSeat').val() !== newData.child('seat').val() && root.child('rooms/' + $roomId + '/players/' + newData.child('targetSeat').val() + '/uid').exists()))"
           }
         },
         "team": {
@@ -51,7 +51,7 @@
             ".read": "root.child('rooms/' + $roomId + '/seats/' + auth.uid + '/team').exists() && (root.child('rooms/' + $roomId + '/seats/' + auth.uid + '/team').val() + '') === $teamId",
             "$msgId": {
               ".write": "!data.exists() && root.child('rooms/' + $roomId + '/seats/' + auth.uid + '/team').exists() && (root.child('rooms/' + $roomId + '/seats/' + auth.uid + '/team').val() + '') === $teamId",
-              ".validate": "newData.hasChildren(['uid', 'type', 'text', 'ts']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 300 && newData.child('ts').val() === now"
+              ".validate": "newData.hasChildren(['uid', 'type', 'text', 'ts']) && newData.child('uid').val() === auth.uid && newData.child('text').isString() && newData.child('text').val().length >= 1 && newData.child('text').val().length <= 300 && newData.child('ts').val() === now && !newData.child('targetSeat').exists()"
             }
           }
         }

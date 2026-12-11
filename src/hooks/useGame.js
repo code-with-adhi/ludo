@@ -39,13 +39,6 @@ function transitionMessages(previous, next, ctx) {
     messages.push(previous.sixesInRow >= 2 && next.sixesInRow === 0
       ? 'Three sixes: turn skipped.'
       : 'Six! Roll again.');
-  } else if (
-    next.lastRoll?.seat === actor
-    && next.phase === 'roll'
-    && next.turn !== actor
-    && next.lastRoll?.value !== 6
-  ) {
-    messages.push('No legal moves: turn passed.');
   }
 
   const skippedSeat = ctx.seated.find((seat) => (

@@ -15,14 +15,14 @@ export default function RoomSidebar({
 }) {
   return (
     <aside className="flex flex-col gap-4">
-      <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-        <h2 className="text-lg font-semibold">Players ({Object.keys(players).length}/{meta.seatCount})</h2>
+      <section className="rounded-[1.75rem] border border-white/10 bg-gradient-to-br from-slate-900/95 to-slate-950/95 p-4 shadow-[0_20px_50px_#0005]">
+        <h2 className="text-lg font-extrabold">Players ({Object.keys(players).length}/{meta.seatCount})</h2>
         <ul className="mt-3 space-y-2">
           {Array.from({ length: meta.seatCount }, (_, index) => {
             const player = players[`s${index}`];
             return (
-              <li key={index} className="flex min-h-11 items-center gap-3 text-sm text-slate-300">
-                <span className="w-14 text-slate-500">Seat {index + 1}</span>
+              <li key={index} className="flex min-h-11 items-center gap-3 rounded-xl border border-white/5 bg-white/[.02] px-3 text-sm text-slate-300">
+                <span className="w-14 text-xs font-bold uppercase tracking-wide text-slate-500">Seat {index + 1}</span>
                 <span>{player?.name ?? 'Waiting for player'}</span>
                 {player?.uid === meta.hostUid && (
                   <span className="ml-auto text-xs text-emerald-300">Host</span>
@@ -33,7 +33,7 @@ export default function RoomSidebar({
         </ul>
       </section>
 
-      <section className="flex flex-col gap-2 rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+      <section className="flex flex-col gap-2 rounded-[1.75rem] border border-white/10 bg-gradient-to-br from-slate-900/95 to-slate-950/95 p-4 shadow-[0_20px_50px_#0005]">
         <button
           type="button"
           onClick={onCopy}

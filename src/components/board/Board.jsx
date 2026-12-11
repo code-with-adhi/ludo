@@ -55,7 +55,7 @@ export default function Board({
   function nearestMove(event) {
     const point = zoom.clientToView(event.clientX, event.clientY);
     if (!point) return null;
-    const localPoint = rotatePoint(point, -rotationRadians);
+    const localPoint = rotatePoint([point.x, point.y], -rotationRadians);
     let nearest = null;
     let nearestDistance = hitRadius;
     for (const token of tokens) {
@@ -94,7 +94,7 @@ export default function Board({
         viewBox={zoom.viewBox.join(' ')}
         role="group"
         aria-label={`${N}-seat Ludo board`}
-        className="block h-auto w-full touch-none select-none rounded-2xl bg-[#141820]"
+        className="block h-auto w-full touch-none select-none rounded-[1.65rem] border border-white/10 bg-[#101815] shadow-[inset_0_1px_0_#ffffff12,0_18px_48px_#0005]"
         style={{ aspectRatio: `${width} / ${height}` }}
         onPointerDown={handlePointerDown}
         onPointerMove={(event) => {
@@ -113,6 +113,7 @@ export default function Board({
           tokens={tokens}
           hitRadius={hitRadius}
           highlighted={highlighted}
+          onMoveToken={onMoveToken}
         />
       </svg>
       <button

@@ -66,11 +66,40 @@ describe('chatService', () => {
     );
   });
 
+  it('stores a targeted gift only in the all channel and requires an occupied opponent seat', async () => {
+    mocks.ensureSignedIn.mockResolvedValue({ uid: 'user-1' });
+    mocks.get.mockImplementation(async ({ path }) => ({
+      val: () => {
+        if (path.endsWith('/seats/user-1')) return { seat: 0 };
+        if (path.endsWith('/players/s0')) return { uid: 'user-1', name: 'Sender' };
+        return { uid: 'user-2', name: 'Opponent' };
+      },
+    }));
+    mocks.serverTimestamp.mockReturnValue('server-time');
+    mocks.push.mockReturnValue({ path: 'chats/ABC234/all/message-2', key: 'message-2' });
+    mocks.set.mockResolvedValue(undefined);
+
+    await expect(sendMessage(
+      'ABC234',
+      'all',
+      null,
+      { type: 'emote', text: '🍅', targetSeat: 's1' },
+      0,
+    )).resolves.toBe('message-2');
+
+    expect(mocks.set).toHaveBeenCalledWith(
+      { path: 'chats/ABC234/all/message-2', key: 'message-2' },
+      expect.objectContaining({ type: 'emote', text: '🍅', targetSeat: 's1' }),
+    );
+  });
+
   it('rejects empty or overlong messages before writing', async () => {
     await expect(sendMessage('ABC234', 'all', null, { type: 'text', text: '  ' }, 0))
       .rejects.toThrow('EMPTY_MESSAGE');
     await expect(sendMessage('ABC234', 'all', null, { type: 'text', text: 'x'.repeat(301) }, 0))
       .rejects.toThrow('MESSAGE_TOO_LONG');
+    await expect(sendMessage('ABC234', 'all', null, { type: 'emote', text: '🍅', targetSeat: 's0' }, 0))
+      .rejects.toThrow('INVALID_GIFT_TARGET');
     expect(mocks.push).not.toHaveBeenCalled();
   });
 

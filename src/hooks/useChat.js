@@ -19,6 +19,8 @@ function normalizeSeat(seat) {
  */
 export default function useChat(roomId, seat, team, mode) {
   const [messages, setMessages] = useState(EMPTY_MESSAGES);
+  const [reactionEvents, setReactionEvents] = useState([]);
+  const [messageEvents, setMessageEvents] = useState([]);
   const [activeChannel, setActiveChannelState] = useState('all');
   const [unread, setUnread] = useState(EMPTY_UNREAD);
   const [cooldown, setCooldown] = useState(false);
@@ -38,6 +40,8 @@ export default function useChat(roomId, seat, team, mode) {
     };
 
     setMessages(EMPTY_MESSAGES);
+    setReactionEvents([]);
+    setMessageEvents([]);
     setUnread(EMPTY_UNREAD);
     setActiveChannelState('all');
     setError(null);
@@ -50,7 +54,10 @@ export default function useChat(roomId, seat, team, mode) {
           team,
           (next, event) => {
             if (!active) return;
-            setMessages((current) => ({ ...current, [channel]: next }));
+            setMessages((current) => ({
+              ...current,
+              [channel]: next.filter((message) => message.type === 'text'),
+            }));
             if (event?.type === 'initial') {
               next.forEach((message) => seen[channel].add(message.id));
               return;
@@ -62,7 +69,16 @@ export default function useChat(roomId, seat, team, mode) {
             const message = event?.message;
             if (event?.type === 'added' && message?.id && !seen[channel].has(message.id)) {
               seen[channel].add(message.id);
-              if (message.seat !== currentSeat) {
+              if (message.type === 'emote') {
+                setReactionEvents((current) => [
+                  ...current,
+                  { ...message, id: `${channel}:${message.id}`, channel },
+                ].slice(-20));
+              } else if (message.type === 'text' && message.seat !== currentSeat) {
+                setMessageEvents((current) => [
+                  ...current,
+                  { ...message, id: `${channel}:${message.id}`, channel },
+                ].slice(-20));
                 setUnread((current) => ({ ...current, [channel]: current[channel] + 1 }));
               }
             }
@@ -94,17 +110,24 @@ export default function useChat(roomId, seat, team, mode) {
     }
   }, []);
 
-  const send = useCallback(async (type, text) => {
+  const send = useCallback(async (type, text, options = {}) => {
     if (!currentSeat) {
       setError('You need a seat to send chat messages.');
       return false;
     }
     if (cooldownRef.current || sendingRef.current) return false;
+    const channel = options.channel ?? activeChannel;
+    if (options.targetSeat !== undefined && channel !== 'all') {
+      setError('Opponent gifts can only be sent to the All channel.');
+      return false;
+    }
     sendingRef.current = true;
     setSending(true);
     setError(null);
     try {
-      await sendMessage(roomId, activeChannel, team, { type, text }, seat);
+      const message = { type, text };
+      if (options.targetSeat !== undefined) message.targetSeat = options.targetSeat;
+      await sendMessage(roomId, channel, team, message, seat);
       cooldownRef.current = true;
       setCooldown(true);
       cooldownTimer.current = window.setTimeout(() => {
@@ -123,6 +146,8 @@ export default function useChat(roomId, seat, team, mode) {
 
   return {
     messages,
+    reactionEvents,
+    messageEvents,
     activeChannel,
     setActiveChannel,
     send,

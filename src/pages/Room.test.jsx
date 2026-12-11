@@ -21,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   cleanupFinishedRoom: vi.fn(),
   chat: {
     messages: { all: [], team: [] },
+    reactionEvents: [],
     activeChannel: 'all',
     setActiveChannel: vi.fn(),
     send: vi.fn().mockResolvedValue(true),
@@ -122,7 +123,7 @@ describe('Room lobby', () => {
     expect(screen.getByText('At least two players are needed to start.')).toBeTruthy();
   });
 
-  it('renders the live board, partner-roll prompt, team list, and locked dice', () => {
+  it('renders the board-focused stage, partner-roll prompt, and locked dice', () => {
     mocks.room = {
       meta: { hostUid: 'host', seatCount: 4, mode: 'teams', teamSize: 2, status: 'playing' },
       players: {
@@ -158,11 +159,56 @@ describe('Room lobby', () => {
 
     expect(screen.getByRole('group', { name: '4-seat Ludo board' })).toBeTruthy();
     expect(screen.getByText('Rolling for Partner')).toBeTruthy();
-    expect(screen.getByRole('region', { name: 'Team 1' })).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Team 1' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Die shows 6; roll again' }).disabled).toBe(true);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open chat' }));
     expect(screen.getByRole('region', { name: 'Room chat' })).toBeTruthy();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Throw tomato' })[0]);
+    expect(mocks.chat.send).toHaveBeenCalledWith('emote', '🍅');
+  });
+
+  it('sends an opponent gift to the selected seat through the room-wide channel', async () => {
+    mocks.room = {
+      meta: { hostUid: 'host', seatCount: 4, mode: 'teams', teamSize: 2, status: 'playing' },
+      players: {
+        s0: { uid: 'host', name: 'Host' },
+        s1: { uid: 'partner', name: 'Partner' },
+        s2: { uid: 'third', name: 'Third' },
+        s3: { uid: 'fourth', name: 'Fourth' },
+      },
+      seats: { host: { seat: 0 } },
+      uid: 'host',
+      mySeat: 0,
+      myTeam: 0,
+      isHost: true,
+      loading: false,
+      error: null,
+    };
+    mocks.game = {
+      ...mocks.game,
+      state: {
+        seq: 5,
+        turn: 's0',
+        phase: 'move',
+        dice: 6,
+        tokens: { s0: [finishedPos(4), 0, 0, 0], s1: [0, 0, 0, 0], s2: [0, 0, 0, 0], s3: [0, 0, 0, 0] },
+        skips: {},
+        winner: null,
+      },
+      isMyTurn: true,
+      legalMoves: [{ owner: 's1', index: 0 }],
+    };
+    renderRoom();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Gift to Third' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Throw tomato to Third' }));
+    await waitFor(() => {
+      expect(mocks.chat.send).toHaveBeenCalledWith('emote', '🍅', {
+        channel: 'all',
+        targetSeat: 's2',
+      });
+    });
   });
 
   it('lets the host replay a finished game without leaving the room', async () => {

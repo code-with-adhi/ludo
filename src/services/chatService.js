@@ -46,7 +46,7 @@ function orderedMessages(messages) {
  * @param {string} roomId
  * @param {'all' | 'team'} channel
  * @param {number | null} team
- * @param {{ type: 'text' | 'emote', text: string }} message
+ * @param {{ type: 'text' | 'emote', text: string, targetSeat?: string }} message
  * @param {string | number} seat
  * @returns {Promise<string>}
  */
@@ -56,31 +56,43 @@ export async function sendMessage(roomId, channel, team, message, seat) {
   const text = typeof message?.text === 'string' ? message.text.trim() : '';
   if (!text) throw new Error('EMPTY_MESSAGE');
   if (text.length > 300) throw new Error('MESSAGE_TOO_LONG');
-  if (message.type !== 'text' && message.type !== 'emote') throw new Error('INVALID_MESSAGE_TYPE');
+  if (message?.type !== 'text' && message?.type !== 'emote') throw new Error('INVALID_MESSAGE_TYPE');
+  const targetSeat = message.targetSeat;
+  if (targetSeat !== undefined) {
+    const targetIndex = seatIndex(targetSeat);
+    if (message.type !== 'emote' || channel !== 'all' || targetIndex === null || targetIndex === index) {
+      throw new Error('INVALID_GIFT_TARGET');
+    }
+  }
   const path = channelPath(roomId, channel, team);
   const user = await ensureSignedIn();
-  const [seatSnapshot, playerSnapshot] = await Promise.all([
+  const reads = [
     get(ref(db, `rooms/${roomId}/seats/${user.uid}`)),
     get(ref(db, `rooms/${roomId}/players/${key}`)),
-  ]);
+  ];
+  if (targetSeat !== undefined) reads.push(get(ref(db, `rooms/${roomId}/players/${targetSeat}`)));
+  const [seatSnapshot, playerSnapshot, targetSnapshot] = await Promise.all(reads);
   const seatRecord = seatSnapshot.val();
   const player = playerSnapshot.val();
   if (seatRecord?.seat !== index || player?.uid !== user.uid) throw new Error('NOT_SEATED');
   if (channel === 'team' && seatRecord.team !== team) throw new Error('NOT_TEAM_MEMBER');
+  if (targetSeat !== undefined && !targetSnapshot?.val()?.uid) throw new Error('GIFT_TARGET_NOT_SEATED');
   const name = typeof player.name === 'string' && player.name.trim()
     ? player.name.trim()
     : `Seat ${index + 1}`;
 
   const messageRef = push(ref(db, path));
   if (!messageRef?.key) throw new Error('CHAT_MESSAGE_ID_FAILED');
-  await set(messageRef, {
+  const chatMessage = {
     uid: user.uid,
     seat: key,
     name,
     type: message.type,
     text,
     ts: serverTimestamp(),
-  });
+  };
+  if (targetSeat !== undefined) chatMessage.targetSeat = targetSeat;
+  await set(messageRef, chatMessage);
   return messageRef.key;
 }
 

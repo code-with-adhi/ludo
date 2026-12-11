@@ -286,8 +286,9 @@ Text chat has two channels per room: **All** at `chats/{roomId}/all` and **Team*
 | --- | --- | --- |
 | `uid` | string | Must equal `auth.uid` |
 | `seat`, `name` | string | Copied from the sender's seat for rendering without a lookup |
-| `type` | `text` or `emote` | Emotes come from a fixed list (e.g. `gg`, `nice`, `oops`, `hurry`) |
+| `type` | `text` or `emote` | Quick chat emotes and the fixed in-game reaction set are sent as plain text |
 | `text` | string | Trimmed, 1–300 characters |
+| `targetSeat` | seat key, optional | Emote-only gift target in the All channel; must identify another occupied seat |
 | `ts` | number | `serverTimestamp()`; rule requires `=== now` |
 
 ### Channels UI
@@ -295,7 +296,9 @@ Text chat has two channels per room: **All** at `chats/{roomId}/all` and **Team*
 - **Tabs: All / Team**, each with its own unread badge. FFA rooms show only All.
 - **Send target follows the open tab.** On mobile, a chip beside the input shows "To: Team" or "To: All" in the team's colour, so a message is never sent to the wrong channel by accident.
 - Team messages are tinted with the team colour in a combined view; the All tab never shows team messages.
+- Chat history shows text messages only. Emote records deliver reactions but are excluded from the message list and unread counts.
 - Two listeners per player at most: `all` and `team/{myTeam}`.
+- Profile gifts use the All channel and carry `targetSeat`; clients animate them from the sender profile to the selected recipient without adding them to chat history. Team-channel messages cannot include a target.
 
 ### Behaviour
 
@@ -304,6 +307,7 @@ Text chat has two channels per room: **All** at `chats/{roomId}/all` and **Team*
 - **Game events are not chat writes.** "Ravi captured your token" toasts are derived locally by diffing the previous and next `state`. Writing them to the DB would double the write load for no benefit.
 - **Auto-scroll** only when the user is within \~80 px of the bottom; otherwise show a "New messages" pill.
 - **Unread badge** on the collapsed chat button, counted from messages received while collapsed.
+- **Received text** appears in a three-second popup beside the sender's profile.
 - **Layout**: right-side panel on desktop (≥ 1024 px), bottom sheet on mobile so it never covers the board.
 - **Rendering**: plain text through React, which escapes HTML. Never `dangerouslySetInnerHTML`, no link previews in MVP.
 - **Cleanup**: when `meta.status` becomes `finished`, the host deletes `chats/{id}` and `signals/{id}` after a 10-minute grace period if still on the page, or on the next room creation. Creating a room also removes that host's rooms older than 24 hours and their chat/signalling data.
@@ -689,7 +693,7 @@ Build components/board/Board.jsx, Cell.jsx, Token.jsx, Dice.jsx, TokenPicker.jsx
 - Tokens are circles positioned from the geometry (base slot, track cell, home cell, finish slot); stacked tokens offset and shrink. Each token has an invisible hit circle of at least 22 CSS px radius at the current zoom. Legal tokens pulse; a tap selects the nearest legal token within the hit radius.
 - usePinchZoom: pointer-events pinch and pan on the viewBox, double-tap to zoom, a Fit button, clamped so the board can't be lost off-screen; touch-action: none on the svg.
 - TokenPicker: under the board, one >= 44px button per legal move, labelled e.g. "Leave base" or "Token 2: 5 squares"; during partner rolls it shows the teammate's colour. Press highlights the landing cell; release moves.
-- Dice: >= 64px, in the thumb zone, value or "?", 400 ms roll animation, disabled prop.
+- Dice: >= 64px, in the thumb zone, value or "?", 400 ms rolling animation with face changes before the roll action, disabled prop.
 - Portrait: board, then picker, then BottomBar. Landscape: board left, side column right.
 - pages/HotSeat.jsx at /dev/hotseat: local game with a seat-count selector (4-8) and an FFA/Teams toggle, using rules.js only, plus a debug toggle that prints abs indexes on cells.
 ```
@@ -759,7 +763,8 @@ Implement services/chatService.js, hooks/useChat.js and components/chat/*.
 - ChannelTabs: All / Team with unread badges (Team hidden in ffa). ChatInput shows a "To: Team" or "To: All" chip in the channel colour; send always goes to activeChannel.
 - Mobile: bottom sheet opened from the BottomBar chat button (badge = total unread), never covering the dice or token picker when closed. lg+: right sidebar.
 - MessageList: auto-scroll only within 80px of the bottom, else a "New messages" pill; seat colour dot + name; own messages right-aligned; team messages tinted with the team colour.
-- EmoteBar ['gg','nice','oops','hurry','😂','🔥'] sends type 'emote' to the active channel.
+- EmoteBar includes ['gg','nice','oops','hurry'] and quick game reactions (tomato, bomb, handshake, clap, laugh, celebrate); emote events animate locally and are not shown in chat history.
+- A newly received quick game reaction flies across the board locally; reaction animation state is never written to game state.
 - Plain React text with break-words; no dangerouslySetInnerHTML; no link parsing.
 ```
 

@@ -49,6 +49,8 @@ describe('chat components', () => {
     expect(onSend).toHaveBeenCalledWith('text', 'hello');
     fireEvent.click(screen.getByRole('button', { name: 'Send gg' }));
     expect(onSend).toHaveBeenCalledWith('emote', 'gg');
+    fireEvent.click(screen.getByRole('button', { name: 'Throw tomato' }));
+    expect(onSend).toHaveBeenCalledWith('emote', '🍅');
   });
 
   it('renders text safely and offers a pill when the reader is away from the bottom', () => {

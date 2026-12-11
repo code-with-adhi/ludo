@@ -33,7 +33,10 @@ export function rotatedViewBox(geometry, angle) {
   const minY = Math.min(...ys) - 0.5;
   const maxX = Math.max(...xs) + 0.5;
   const maxY = Math.max(...ys) + 0.5;
-  return [minX, minY, maxX - minX, maxY - minY];
+  const side = Math.max(maxX - minX, maxY - minY);
+  const centerX = (minX + maxX) / 2;
+  const centerY = (minY + maxY) / 2;
+  return [centerX - side / 2, centerY - side / 2, side, side];
 }
 
 function tokenPoint(geometry, N, seat, position, index) {

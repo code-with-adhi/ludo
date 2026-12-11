@@ -18,20 +18,23 @@ export default function RoomLobby({
   onStart,
 }) {
   return (
-    <section className="mx-auto min-h-screen w-full max-w-5xl px-4 py-6 sm:px-6">
-      <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-emerald-400">Game room</p>
-          <h1 className="mt-2 text-3xl font-bold">Room {roomId}</h1>
-          {room.meta && (
-            <p className="mt-2 text-sm text-slate-400">
-              {room.meta.seatCount} seats · {room.meta.mode === 'teams' ? `${room.meta.teamSize}-seat teams` : 'Free for all'} · {room.meta.status}
-            </p>
-          )}
+    <section className="mx-auto min-h-screen w-full max-w-6xl px-3 py-5 text-slate-100 sm:px-6 sm:py-7">
+      <header className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-[1.75rem] border border-white/10 bg-slate-950/75 px-4 py-4 shadow-lg backdrop-blur sm:px-5">
+        <div className="flex items-center gap-3">
+          <span className="grid size-11 place-items-center rounded-2xl bg-gradient-to-br from-emerald-300 to-teal-500 text-xl shadow-[0_6px_18px_#10b98144]" aria-hidden="true">🎲</span>
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-200">Game room</p>
+            <h1 className="mt-1 text-2xl font-extrabold">Room {roomId}</h1>
+          </div>
         </div>
-        <Link className="min-h-11 rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:text-white" to="/">
+        <Link className="flex min-h-11 items-center rounded-xl border border-white/10 bg-white/[.04] px-4 text-sm font-bold text-slate-300 transition hover:border-white/25 hover:text-white" to="/">
           Home
         </Link>
+        {room.meta && (
+          <p className="w-full text-sm text-slate-400 sm:pl-14">
+            {room.meta.seatCount} seats · {room.meta.mode === 'teams' ? `${room.meta.teamSize}-seat teams` : 'Free for all'} · {room.meta.status}
+          </p>
+        )}
       </header>
 
       {room.error && (

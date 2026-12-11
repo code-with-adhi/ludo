@@ -6,7 +6,7 @@ import { pointString } from './boardUtils.js';
 /**
  * @param {{ geometry: object, N: number, debug: boolean, rotation: number, tokens: object[], hitRadius: number, highlighted: object | null }} props
  */
-export default function BoardScene({ geometry, N, debug, rotation, tokens, hitRadius, highlighted }) {
+export default function BoardScene({ geometry, N, debug, rotation, tokens, hitRadius, highlighted, onMoveToken }) {
   return (
     <g transform={`rotate(${rotation})`}>
       <polygon points={pointString(geometry.centerPolygon)} fill="#202630" />
@@ -89,6 +89,7 @@ export default function BoardScene({ geometry, N, debug, rotation, tokens, hitRa
           legal={token.legal}
           rotation={rotation}
           transitionDuration={token.transitionDuration}
+          onActivate={() => onMoveToken({ owner: token.seat, index: token.index })}
         />
       ))}
       {highlighted?.point && (

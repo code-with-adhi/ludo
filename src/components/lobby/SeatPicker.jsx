@@ -24,13 +24,16 @@ export default function SeatPicker({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
-      <h2 className="mb-3 text-lg font-semibold">Choose a seat</h2>
+    <section className="rounded-[1.75rem] border border-white/10 bg-gradient-to-br from-slate-900/95 to-slate-950/95 p-4 shadow-[0_20px_50px_#0005] sm:p-5">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2 className="text-lg font-extrabold">Choose a seat</h2>
+        <span className="text-xs font-semibold text-slate-500">Tap an open base</span>
+      </div>
       <svg
         role="group"
         aria-label={`${N}-seat room board`}
         viewBox={geometry.viewBox.join(' ')}
-        className="mx-auto block max-h-[50vh] w-full max-w-sm rounded-xl bg-[#141820]"
+        className="mx-auto block max-h-[50vh] w-full max-w-sm rounded-2xl border border-white/10 bg-[#101815] shadow-inner"
       >
         {geometry.track.map((cell) => (
           <polygon
@@ -120,7 +123,7 @@ export default function SeatPicker({
               type="button"
               disabled={disabled || !available}
               onClick={() => choose(index)}
-              className={`min-h-11 rounded-xl border px-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${mySeat === index ? 'border-emerald-400 bg-emerald-400/15 text-emerald-200' : 'border-slate-700 text-slate-300'}`}
+              className={`min-h-11 rounded-xl border px-3 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${mySeat === index ? 'border-emerald-300/70 bg-emerald-300/15 text-emerald-100' : 'border-white/10 bg-white/[.02] text-slate-300 hover:border-white/25'}`}
             >
               {`Seat ${index + 1}: ${playerName(players, seat)}`}
             </button>

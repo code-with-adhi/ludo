@@ -13,6 +13,7 @@ export default function Token({
   rotation,
   offset,
   transitionDuration = 0,
+  onActivate = () => {},
 }) {
   const x = point[0] + offset[0];
   const y = point[1] + offset[1];
@@ -21,7 +22,21 @@ export default function Token({
       data-token={`${seat}:${index}`}
       data-token-position={position}
       transform={`translate(${x} ${y})`}
-      className="token-transform"
+      className={legal
+        ? 'token-transform focus-visible:outline focus-visible:outline-2 focus-visible:outline-white'
+        : 'token-transform'}
+      role={legal ? 'button' : undefined}
+      tabIndex={legal ? 0 : undefined}
+      aria-label={legal ? `Move token ${index + 1}` : undefined}
+      onClick={(event) => {
+        if (legal && event.detail === 0) onActivate();
+      }}
+      onKeyDown={(event) => {
+        if (legal && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault();
+          onActivate();
+        }
+      }}
       style={transitionDuration ? { transition: `transform ${transitionDuration}ms linear` } : undefined}
     >
       {legal && (
@@ -32,7 +47,6 @@ export default function Token({
           r={hitRadius}
           fill="transparent"
           pointerEvents="all"
-          aria-label={`Select token ${index + 1}`}
         />
       )}
       <circle
