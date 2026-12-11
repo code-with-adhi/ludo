@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  background: #0f1115;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+@keyframes dice-roll {
+  0% { transform: rotate(0) scale(1); }
+  35% { transform: rotate(120deg) scale(1.12); }
+  70% { transform: rotate(270deg) scale(0.92); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+
+.dice-roll {
+  animation: dice-roll 400ms ease-in-out;
+}
+
+@keyframes token-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.62; }
+}
+
+.token-pulse {
+  animation: token-pulse 900ms ease-in-out infinite;
+}
+
+.pixel-art-sprite {
+  image-rendering: pixelated;
+}
+
+.token-transform {
+  transform-box: view-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dice-roll,
+  .token-pulse,
+  .token-transform {
+    animation: none;
+    transition: none !important;
+  }
+}
